@@ -1,0 +1,18 @@
+# Common
+node_modules/
+.DS_Store
+*.log
+.env
+
+# Frontend
+frontend/dist/
+frontend/.vite/
+
+# Backend
+backend-sandbox/main
+backend-sandbox/*.o
+backend-sandbox/viz_*.hpp.gch
+
+# IDEs
+.vscode/
+.idea/
