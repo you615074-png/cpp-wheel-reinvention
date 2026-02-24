@@ -5,16 +5,14 @@ The system follows a remote-execution model where the frontend acts as a thin cl
 
 ```mermaid
 graph TD
-    User[User / Browser] <-->|WebSocket (JSON Events)| API[Go Backend API]
+    User[User / Browser] <-->|WebSocket (JSON Events)| API[Node.js Backend]
     API <-->|Docker SDK| Container[Docker Sandbox]
-    Container <-->|GDB/MI + Stdout| Runner[C++ Runner]
 ```
 
 ### Components
 1.  **Frontend (React + Vite)**
     - **Monaco Editor**: Handles user input.
     - **Visualization Engine (D3.js)**: Renders the "Red-Black Tree" or "Memory Layout" based on data received from the backend.
-    - **Store (Zustand/Redux)**: Manages the state frame-by-frame (Time Travel Debugging).
 
 2.  **Backend (Node.js)**
     - **WebSocket Handler**: Upgrade HTTP requests to persistent connections (`ws` library).
@@ -24,7 +22,7 @@ graph TD
 3.  **Data Capture Layer (The "Magic")**
     How do we get JSON from C++?
     *   **Method A: Instrumentation (High-Level)**
-        We provide a custom header `viz_allocator.hpp` or `viz_vector.hpp`. When the user calls `server_vector.push_back(10)`, the wrapped class prints a strict JSON event to stdout: `{"event": "push_back", "value": 10, "address": "0x..."}`. The Go backend parses this stream.
+        We provide custom headers like `viz_vector.hpp` or `viz_layout.hpp`. When the code runs, these headers print JSON events to stdout. The Node.js backend parses this stream and forwards it to the frontend via WebSocket.
     *   **Method B: GDB/MI (Low-Level)**
         For "Under the Hood" modules (Stack/Heap, Pointers), the Go backend wraps GDB. It sends GDB/MI commands (`-stack-list-variables`, `-data-evaluate-expression`) and converts the output to JSON.
 
